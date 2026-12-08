@@ -1,0 +1,9 @@
+server:
+  port: 8080
+
+spring:
+  http:
+    client:
+      factory: jdk
+      connect-timeout: 5s
+      read-timeout: 5s
