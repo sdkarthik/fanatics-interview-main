@@ -1,0 +1,5 @@
+teams:
+  database:
+    url: ${POSTGRES_URL:jdbc:postgresql://localhost:5432/fanatics_interview}
+    username: ${POSTGRES_USER:fanatics_user}
+    password: ${POSTGRES_PASSWORD:fanatics_secret}

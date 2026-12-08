@@ -1,10 +1,12 @@
+version: '3.9'
+
 services:
   postgres:
     image: postgres:14-alpine
     ports:
-      - "127.0.0.1:5432:5432"
+      - "5432:5432"
     volumes:
-      - postgres_data:/var/lib/postgresql/data
+      - ~/apps/postgres:/var/lib/postgresql/data
     environment:
       - POSTGRES_PASSWORD=fanatics_secret
       - POSTGRES_USER=fanatics_user
@@ -13,27 +15,26 @@ services:
     image: mongo:latest
     container_name: mongodb
     hostname: mongodb
+    volumes:
+      - ./mongodb/initdb.d/mongo-init.js:/docker-entrypoint-initdb.d/mongo-init.js:ro
     environment:
       MONGO_INITDB_ROOT_USERNAME: fanatics_user
       MONGO_INITDB_ROOT_PASSWORD: fanatics_secret
     ports:
-      - "127.0.0.1:27017:27017"
+      - "27017:27017"
   redis:
     image: redis:6.2-alpine
     restart: always
     ports:
-      - "127.0.0.1:6379:6379"
-    command: redis-server --save 20 1 --loglevel warning --requirepass ${REDIS_PASSWORD:-fanatics_local_redis}
+      - "6379:6379"
+    command: redis-server --save 20 1 --loglevel warning --requirepass eYVX7EwVmmxKPCDmwMtyKVge8oLd2t81
   wiremock:
     image: wiremock/wiremock:latest
     container_name: fanatics_interview_mock_server
     ports:
-      - "127.0.0.1:8081:8080"
+      - "8081:8080"
     volumes:
       - ./mappings:/home/wiremock/mappings
     entrypoint: [ "/docker-entrypoint.sh", "--global-response-templating", "--disable-gzip", "--verbose" ]
     extra_hosts:
       - "host.docker.internal:host-gateway"
-
-volumes:
-  postgres_data:

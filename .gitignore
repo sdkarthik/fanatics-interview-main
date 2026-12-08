@@ -1,4 +1,9 @@
 /target/
 /.idea/
+/.vscode/
 *.iml
+.DS_Store
 .env
+
+# Local reference copy of the assignment's Compose file.
+/compose.assignment.yml

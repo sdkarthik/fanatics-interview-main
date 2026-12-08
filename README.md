@@ -1,4 +1,4 @@
-# Fanatics pair coding starter
+# Fanatics pair coding starter - this is a new README change
 
 ## Run the API
 
@@ -16,22 +16,46 @@ In another terminal:
 curl --fail-with-body -i http://localhost:8080/health
 ```
 
-Expect HTTP 200 and `{"status":"ok"}`. Health is independent of Docker and the databases. For outbound calls during the exercise, inject the configured Spring `RestClient` into a controller or service. For example, `restClient.get().uri("http://localhost:8081/teams/all").retrieve().body(String.class)` fetches from the mock server once it is running.
+Expect HTTP 200 and `{"status":"ok"}`. Health is independent of Docker and the databases.
 
-## Run the interview services
+## Test the teams endpoint
 
-From the repository root, with Docker and Docker Compose available:
+Start WireMock using the [local Docker guide](DOCKER-COMMANDS.md#start-docker-postgresql-and-wiremock). With Spring Boot and WireMock running, test the app's teams endpoint:
 
 ```sh
-docker compose -f compose.yml -p fanatics-interview up -d
-curl --fail-with-body http://localhost:8081/teams/all
+curl --fail-with-body http://localhost:8080/teams
 ```
 
-To start only the mock server, append `wiremock` to the `up -d` command. Stop the stack with `docker compose -f compose.yml -p fanatics-interview down`.
+Spring Boot fetches `/teams/all` from WireMock using `teams.base-url` in `src/main/resources/application.yml`. The Spring Boot console logs the upstream request and its result. If the upstream call fails, `/teams` returns HTTP 502.
 
-| Service | Local connection |
-| --- | --- |
-| PostgreSQL | `127.0.0.1:5432` with database `fanatics_interview`, user `fanatics_user`, and password `fanatics_secret` |
-| MongoDB | `mongodb://fanatics_user:fanatics_secret@127.0.0.1:27017/?authSource=admin` |
-| Redis | `127.0.0.1:6379` with password `fanatics_local_redis`, configurable via `REDIS_PASSWORD` |
-| WireMock | `http://localhost:8081/teams/all` |
+## Start Spring Boot with PostgreSQL
+
+Start PostgreSQL using the [local Docker guide](DOCKER-COMMANDS.md#start-docker-postgresql-and-wiremock).
+
+In VS Code, open **Run and Debug** and launch **Spring Boot-InterviewApplication**. Set the following in the local `.vscode/launch.json` configuration.
+
+```json
+"args": "--spring.profiles.active=postgres"
+```
+
+Or start the app from the project root with Maven.
+
+```sh
+./mvnw spring-boot:run -Dspring-boot.run.profiles=postgres
+```
+
+The startup console should show the `postgres` profile and `PostgreSQL table saved_teams is ready`. The app uses the local database settings from `src/main/resources/application-postgres.yml`.
+
+## Save and retrieve a team
+
+```sh
+curl --fail-with-body -i http://localhost:8080/saved-teams \
+  -H 'Content-Type: application/json' \
+  -d '{"name":"Chicago Bears"}'
+```
+
+Expect `201 Created` and a JSON response with a generated `id`. Replace `1` below with that ID.
+
+```sh
+curl --fail-with-body http://localhost:8080/saved-teams/1
+```
